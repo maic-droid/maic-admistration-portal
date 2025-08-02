@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAIC GROUP - Admin Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        :root {
+            --primary-bg: #f8f9fa;
+            --secondary-bg: #1a2a6c;
+            --card-bg: #ffffff;
+            --border-color: #e0e0e0;
+            --text-primary: #333;
+            --text-secondary: #666;
+            --accent-color: #b21f1f;
+            --button-bg: rgba(178, 31, 31, 0.1);
+        }
+        
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-primary);
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            background-color: var(--secondary-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 1.5rem;
+            color: white;
+        }
+        
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .sidebar-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 1rem;
+            object-fit: cover;
+            background: white;
+            padding: 3px;
+        }
+        
+        .admin-name {
+            font-weight: 600;
+            color: white;
+        }
+        
+        .admin-email {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.7);
+        }
+        
+        .nav-menu {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+        
+        .nav-link {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background-color: rgba(255,255,255,0.1);
+            color: white;
+        }
+        
+        .nav-link i {
+            margin-right: 0.75rem;
+        }
+        
+        .main-content {
+            padding: 2rem;
+            background-color: var(--primary-bg);
+        }
+        
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .user-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .profile-img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            cursor: pointer;
+            border: 2px solid var(--accent-color);
+            transition: all 0.3s ease;
+        }
+        
+        .profile-img:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 10px rgba(178, 31, 31, 0.3);
+        }
+        
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .dashboard-card {
+            background-color: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .card-title {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+        
+        .card-value {
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--accent-color);
+        }
+        
+        .quick-links {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        
+        .quick-link {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--card-bg);
+            padding: 1.5rem 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            text-decoration: none;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        
+        .quick-link:hover {
+            background-color: var(--button-bg);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .quick-link i {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--accent-color);
+        }
+        
+        .quick-link span {
+            text-align: center;
+            font-weight: 500;
+        }
+        
+        #profileModal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 8px;
+            width: 400px;
+            max-width: 90%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, #1a2a6c, #b21f1f);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="assets/images/maic-logo.png" alt="Admin" class="sidebar-logo">
+                <div>
+                    <div class="admin-name">Admin</div>
+                    <div class="admin-email">admin@maicgroup.com</div>
+                </div>
+            </div>
+            
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="#" class="nav-link active"><i>📊</i> Dashboard</a></li>
+                <li class="nav-item"><a href="#" class="nav-link"><i>🏢</i> Company Info</a></li>
+                <li class="nav-item"><a href="#" class="nav-link"><i>👥</i> Employees</a></li>
+                <li class="nav-item"><a href="#" class="nav-link"><i>💰</i> Finances</a></li>
+                <li class="nav-item"><a href="#" class="nav-link"><i>📈</i> Reports</a></li>
+                <li class="nav-item"><a href="#" class="nav-link"><i>⚙️</i> Settings</a></li>
+            </ul>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="dashboard-header">
+                <h2>Admin Dashboard</h2>
+                <div class="user-actions">
+                    <button class="btn btn-secondary" style="padding: 8px; border-radius: 50%;">🔔</button>
+                    <img src="assets/images/profile-placeholder.jpg" alt="Profile" class="profile-img" id="profileImg">
+                </div>
+            </header>
+            
+            <!-- Dashboard Cards -->
+            <div class="dashboard-cards">
+                <div class="dashboard-card">
+                    <div class="card-title">Total Companies</div>
+                    <div class="card-value">5</div>
+                </div>
+                <div class="dashboard-card">
+                    <div class="card-title">Active Employees</div>
+                    <div class="card-value">127</div>
+                </div>
+                <div class="dashboard-card">
+                    <div class="card-title">Pending Tasks</div>
+                    <div class="card-value">18</div>
+                </div>
+            </div>
+            
+            <!-- Quick Links -->
+            <h3 style="margin-bottom: 1rem; color: var(--text-primary);">Quick Actions</h3>
+            <div class="quick-links">
+                <a href="#" class="quick-link">
+                    <i>➕</i>
+                    <span>Add New Company</span>
+                </a>
+                <a href="#" class="quick-link">
+                    <i>👤</i>
+                    <span>Manage Users</span>
+                </a>
+                <a href="#" class="quick-link">
+                    <i>📝</i>
+                    <span>Create Report</span>
+                </a>
+                <a href="#" class="quick-link">
+                    <i>📊</i>
+                    <span>View Analytics</span>
+                </a>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Profile Modal -->
+    <div id="profileModal">
+        <div class="modal-content">
+            <h3 style="margin-top: 0; color: var(--accent-color);">Profile Settings</h3>
+            <form id="profileForm">
+                <div class="form-group">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 500;">Profile Picture</label>
+                    <input type="file" id="profilePicture" accept="image/*" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px;">
+                </div>
+                <div class="form-group">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 500;">Name</label>
+                    <input type="text" value="Admin" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                </div>
+                <div class="form-group">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 500;">Email</label>
+                    <input type="email" value="admin@maicgroup.com" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;" disabled>
+                </div>
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <button type="button" id="logoutBtn" class="btn btn-primary" style="flex: 1;">Logout</button>
+                    <button type="button" id="closeModal" class="btn btn-secondary" style="flex: 1;">Close</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Firebase SDK -->
+    <script type="module">
+        // Import the functions you need from the SDKs you need
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyCgXZuWr8Tj8rf2CX3b4fxzz11ijgmR-nI",
+            authDomain: "maic-administation-portal.firebaseapp.com",
+            projectId: "maic-administation-portal",
+            storageBucket: "maic-administation-portal.appspot.com",
+            messagingSenderId: "580581114265",
+            appId: "1:580581114265:web:e6c07bde0fb8b9dbda9308",
+            measurementId: "G-KCBJ00L6R4"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const analytics = getAnalytics(app);
+        
+        // Make auth available globally for the dashboard script
+        window.auth = auth;
+        window.signOut = signOut;
+        window.onAuthStateChanged = onAuthStateChanged;
+    </script>
+
+    <!-- Your custom script -->
+    <script src="js/script.js"></script>
+</body>
+</html>
